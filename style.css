@@ -43,14 +43,32 @@
     box-sizing: border-box;
 }
 
+html, body {
+    overflow-x: hidden;
+    width: 100%;
+}
+
 body {
     background-color: var(--bg-dark);
     color: var(--text-main);
     font-family: 'Outfit', sans-serif;
     min-height: 100vh;
-    overflow-x: hidden;
     line-height: 1.5;
     position: relative;
+}
+
+/* Optimization for mobile touch tap speed and interactive styling */
+button, 
+a, 
+input, 
+select, 
+textarea, 
+.todo-checkbox-btn, 
+.task-action-btn, 
+.priority-label, 
+.checkbox-container {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 /* Background Decorative Glowing Orbs */
@@ -622,6 +640,9 @@ body {
     width: 100%;
     outline: none;
     cursor: pointer;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
 /* Status tabs */
@@ -757,6 +778,7 @@ body {
     transition: var(--transition-fast);
     margin-top: 0.1rem;
     color: transparent;
+    flex-shrink: 0;
 }
 .todo-checkbox-btn:hover {
     border-color: var(--violet);
@@ -824,6 +846,8 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .badge i {
     width: 10px;
@@ -862,6 +886,7 @@ body {
     gap: 0.25rem;
     opacity: 0.2;
     transition: var(--transition-fast);
+    flex-shrink: 0;
 }
 .todo-item:hover .todo-actions-panel {
     opacity: 1;
@@ -879,6 +904,7 @@ body {
     justify-content: center;
     cursor: pointer;
     transition: var(--transition-fast);
+    flex-shrink: 0;
 }
 .task-action-btn:hover {
     background: rgba(255, 255, 255, 0.08);
@@ -1140,6 +1166,8 @@ body {
     justify-content: center;
     opacity: 1;
     transition: opacity 0.3s ease;
+    overflow-y: auto;
+    padding: 1.5rem 0.5rem;
 }
 .modal-overlay.hidden {
     opacity: 0;
@@ -1637,6 +1665,35 @@ body {
         border-radius: var(--radius-md);
     }
 
+    /* Stats Grid scaling for very narrow views */
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.6rem;
+    }
+
+    .stat-card {
+        padding: 0.6rem 0.8rem;
+        gap: 0.5rem;
+    }
+    
+    .stat-icon-bg {
+        width: 32px;
+        height: 32px;
+    }
+    
+    .stat-icon-bg i {
+        width: 14px;
+        height: 14px;
+    }
+    
+    .stat-label {
+        font-size: 0.68rem;
+    }
+    
+    .stat-val {
+        font-size: 1rem;
+    }
+
     .todo-item {
         padding: 0.85rem;
         gap: 0.7rem;
@@ -1691,5 +1748,13 @@ body {
 @media (max-width: 360px) {
     .stats-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-height: 550px) {
+    .modal-overlay {
+        align-items: flex-start !important;
+        padding-top: 1.5rem;
+        padding-bottom: 1.5rem;
     }
 }
