@@ -1,0 +1,28 @@
+# Windows system files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# OS X system files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor / IDE configuration directories
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Log files
+*.log
+
+# Local files or secrets (if user sets up environment variables in future)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local

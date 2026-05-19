@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Todo Tracker & Analytics Dashboard</title>
+    <!-- Meta Descriptions for SEO -->
+    <meta name="description" content="A futuristic, feature-rich, and visually stunning Todo Tracker application with integrated analytics, daily progress graphs, smart alarms, and Supabase cloud sync.">
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Supabase JS Client CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Background Animated Particles Decor -->
+    <div class="bg-decor-circle circle-1"></div>
+    <div class="bg-decor-circle circle-2"></div>
+    <div class="bg-decor-circle circle-3"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon-glow">
+                    <i data-lucide="check-square" class="logo-icon"></i>
+                </div>
+                <div>
+                    <h1>Nexus Todo</h1>
+                    <p class="header-subtitle">Intelligent task management & analytics</p>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <!-- Clock Widget -->
+                <div class="clock-widget" id="header-clock-widget">
+                    <i data-lucide="clock" class="icon-subtle"></i>
+                    <span id="current-time-text">00:00:00</span>
+                    <span id="current-date-text" class="date-subtle">May 20, 2026</span>
+                </div>
+                
+                <!-- Supabase Sync Status Indicator -->
+                <div class="sync-badge offline" id="supabase-status-badge">
+                    <span class="status-dot"></span>
+                    <span class="status-label">Local Mode</span>
+                </div>
+
+                <!-- Settings Trigger Button -->
+                <button class="icon-btn" id="open-settings-btn" title="Supabase Sync Settings">
+                    <i data-lucide="settings"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- DASHBOARD GRID LAYOUT -->
+        <main class="dashboard-grid">
+            
+            <!-- LEFT COLUMN: TASK MANAGEMENT -->
+            <section class="grid-column left-column">
+                
+                <!-- NEW TASK FORM CARD -->
+                <div class="dashboard-card form-card">
+                    <div class="card-header">
+                        <i data-lucide="plus-circle" class="card-icon text-cyan"></i>
+                        <h2>Create New Task</h2>
+                    </div>
+                    
+                    <form id="todo-form" class="task-form">
+                        <div class="form-group">
+                            <label for="task-title">What needs to be done? <span class="required">*</span></label>
+                            <input type="text" id="task-title" placeholder="e.g., Design project landing page" required autocomplete="off">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="task-desc">Description (Optional)</label>
+                            <textarea id="task-desc" rows="2" placeholder="Provide some context or steps..."></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <!-- Category Select -->
+                            <div class="form-group col-6">
+                                <label for="task-category">Category</label>
+                                <div class="custom-select-wrapper">
+                                    <select id="task-category">
+                                        <option value="Work">💼 Work</option>
+                                        <option value="Personal">👤 Personal</option>
+                                        <option value="Health">🍏 Health</option>
+                                        <option value="Finance">💳 Finance</option>
+                                        <option value="Shopping">🛒 Shopping</option>
+                                        <option value="Custom">+ Custom Category</option>
+                                    </select>
+                                </div>
+                                <!-- Custom Category Text Input (hidden initially) -->
+                                <input type="text" id="custom-category-input" class="hidden-input" placeholder="Enter custom category name">
+                            </div>
+
+                            <!-- Priority Selection -->
+                            <div class="form-group col-6">
+                                <label>Priority</label>
+                                <div class="priority-radio-group">
+                                    <label class="priority-label low">
+                                        <input type="radio" name="task-priority" value="low">
+                                        <span>Low</span>
+                                    </label>
+                                    <label class="priority-label medium">
+                                        <input type="radio" name="task-priority" value="medium" checked>
+                                        <span>Medium</span>
+                                    </label>
+                                    <label class="priority-label high">
+                                        <input type="radio" name="task-priority" value="high">
+                                        <span>High</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <!-- Due Date & Time -->
+                            <div class="form-group col-6">
+                                <label for="task-due">Due Date & Time</label>
+                                <input type="datetime-local" id="task-due">
+                            </div>
+
+                            <!-- Enable Reminder/Alarm -->
+                            <div class="form-group col-6 checkbox-container-wrapper">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="task-reminder">
+                                    <span class="custom-checkmark"></span>
+                                    <span class="checkbox-label">
+                                        <i data-lucide="bell" class="icon-inline"></i> Set Alarm Reminder
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn" id="add-task-btn">
+                            <span class="btn-text">Schedule Task</span>
+                            <i data-lucide="sparkles" class="btn-icon"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- TASK LIST SECTION -->
+                <div class="dashboard-card list-card">
+                    <div class="list-filters-wrapper">
+                        <!-- Filters Header -->
+                        <div class="filters-header">
+                            <div class="card-header">
+                                <i data-lucide="list-todo" class="card-icon text-violet"></i>
+                                <h2>Your Tasks</h2>
+                            </div>
+                            <span class="task-count-pill" id="total-tasks-pill">0 remaining</span>
+                        </div>
+                        
+                        <!-- Search and Filter Controls -->
+                        <div class="controls-row">
+                            <div class="search-input-wrapper">
+                                <i data-lucide="search" class="search-icon"></i>
+                                <input type="text" id="search-tasks" placeholder="Search tasks...">
+                            </div>
+                            
+                            <div class="filters-actions">
+                                <div class="select-wrapper">
+                                    <select id="filter-category-select">
+                                        <option value="All">All Categories</option>
+                                    </select>
+                                </div>
+                                <div class="select-wrapper">
+                                    <select id="filter-priority-select">
+                                        <option value="All">All Priorities</option>
+                                        <option value="low">Low</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="high">High</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status Filter Tabs -->
+                        <div class="status-tabs">
+                            <button class="status-tab active" data-status="all">All</button>
+                            <button class="status-tab" data-status="active">Active</button>
+                            <button class="status-tab" data-status="completed">Completed</button>
+                        </div>
+                    </div>
+
+                    <!-- Todos Container -->
+                    <div class="todos-scroll-area">
+                        <ul class="todo-list" id="todo-list-container">
+                            <!-- Dynamic Tasks rendered here -->
+                        </ul>
+                        
+                        <!-- Empty State View -->
+                        <div class="empty-state hidden" id="empty-state-view">
+                            <div class="empty-icon-glow">
+                                <i data-lucide="clipboard-list" class="empty-icon"></i>
+                            </div>
+                            <h3>All Caught Up!</h3>
+                            <p>No tasks matched your search or filters. Create a new task or modify filters to get started.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: ANALYTICS & ALARMS -->
+            <section class="grid-column right-column">
+                
+                <!-- STATS COUNTER GRID -->
+                <div class="stats-grid">
+                    <div class="stat-card total">
+                        <div class="stat-icon-bg">
+                            <i data-lucide="layers" class="text-violet"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-label">Total Tasks</span>
+                            <strong class="stat-val" id="stat-total">0</strong>
+                        </div>
+                    </div>
+                    <div class="stat-card pending">
+                        <div class="stat-icon-bg">
+                            <i data-lucide="activity" class="text-cyan"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-label">Active</span>
+                            <strong class="stat-val" id="stat-pending">0</strong>
+                        </div>
+                    </div>
+                    <div class="stat-card completed">
+                        <div class="stat-icon-bg">
+                            <i data-lucide="check-circle-2" class="text-emerald"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-label">Completed</span>
+                            <strong class="stat-val" id="stat-completed">0</strong>
+                        </div>
+                    </div>
+                    <div class="stat-card efficiency">
+                        <div class="stat-icon-bg">
+                            <i data-lucide="trending-up" class="text-amber"></i>
+                        </div>
+                        <div class="stat-details">
+                            <span class="stat-label">Completion Rate</span>
+                            <strong class="stat-val" id="stat-rate">0%</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DAILY PROGRESS GRAPH CARD -->
+                <div class="dashboard-card graph-card">
+                    <div class="card-header">
+                        <i data-lucide="bar-chart-3" class="card-icon text-cyan"></i>
+                        <h2>Daily Analytics</h2>
+                        <span class="header-badge">7-Day Progress</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="progress-chart" aria-label="Daily Task Completion Chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- ALARM TRACKER CARD -->
+                <div class="dashboard-card alarm-card">
+                    <div class="card-header">
+                        <i data-lucide="bell-ring" class="card-icon text-amber"></i>
+                        <h2>Upcoming Alarms</h2>
+                    </div>
+                    <div class="alarm-list-container">
+                        <ul class="alarm-list" id="alarm-list-container">
+                            <!-- Dynamic Upcoming Alarms here -->
+                        </ul>
+                        <!-- Empty Alarms State -->
+                        <div class="empty-alarms" id="empty-alarms-view">
+                            <i data-lucide="bell-off" class="icon-subtle"></i>
+                            <p>No active reminders configured.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DANGER ZONE CARD: RESET SYSTEM -->
+                <div class="dashboard-card danger-card">
+                    <div class="card-header">
+                        <i data-lucide="alert-triangle" class="card-icon text-rose"></i>
+                        <h2>System Control</h2>
+                    </div>
+                    <p class="card-desc">Need a clean slate? This action will permanently erase your todo list and clear local storage.</p>
+                    <button class="danger-btn" id="system-reset-btn">
+                        <i data-lucide="trash-2"></i>
+                        <span>Reset Entire Database</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: SUPABASE SETTINGS -->
+    <div class="modal-overlay hidden" id="settings-modal">
+        <div class="modal-container settings-modal-container">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i data-lucide="database" class="modal-icon text-violet"></i>
+                    <h2>Supabase Configuration</h2>
+                </div>
+                <button class="close-btn" id="close-settings-modal-btn">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <form id="settings-form" class="modal-form">
+                <p class="modal-description">Connect to your own Supabase project. If left blank, the app will continue using secure local storage.</p>
+                
+                <div class="form-group">
+                    <label for="db-url">Supabase API URL</label>
+                    <input type="url" id="db-url" placeholder="https://your-project-ref.supabase.co" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="db-anon-key">Supabase Anon Key</label>
+                    <input type="password" id="db-anon-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." autocomplete="off">
+                    <button type="button" class="toggle-password-btn" id="toggle-anon-key-btn">
+                        <i data-lucide="eye" id="key-eye-icon"></i>
+                    </button>
+                </div>
+
+                <div class="settings-status-indicator" id="settings-conn-status">
+                    <i data-lucide="radio" class="pulse-icon text-subtle"></i>
+                    <span id="settings-conn-text">Checking connection status...</span>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="clear-credentials-btn">Disconnect / Clear</button>
+                    <button type="submit" class="btn-primary">Save & Sync</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: RESET CONFIRMATION -->
+    <div class="modal-overlay hidden" id="reset-confirm-modal">
+        <div class="modal-container reset-modal-container">
+            <div class="reset-icon-warning">
+                <i data-lucide="alert-octagon"></i>
+            </div>
+            <h2>Are you absolutely sure?</h2>
+            <p>This action is irreversible. It will wipe all tasks from both local storage and your active Supabase database.</p>
+            
+            <div class="modal-actions-stacked">
+                <button class="btn-danger-confirm" id="confirm-reset-wipe-btn">Yes, Wipe Everything</button>
+                <button class="btn-secondary" id="cancel-reset-wipe-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ALARM RINGING PANEL -->
+    <div class="modal-overlay hidden" id="alarm-trigger-modal">
+        <div class="modal-container alarm-modal-container">
+            <div class="alarm-ringing-bell">
+                <i data-lucide="bell" class="alarm-bell-icon"></i>
+            </div>
+            <span class="alarm-badge">ALARM TRIGGERED</span>
+            <h2 id="ringing-task-title">Task Reminder Title</h2>
+            <p id="ringing-task-desc">Task description goes here.</p>
+            
+            <div class="modal-actions">
+                <button class="btn-secondary" id="alarm-snooze-btn">
+                    <i data-lucide="hourglass" class="btn-icon"></i>
+                    <span>Snooze (5 mins)</span>
+                </button>
+                <button class="btn-primary" id="alarm-dismiss-btn">
+                    <i data-lucide="check" class="btn-icon"></i>
+                    <span>Complete / Acknowledge</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Main JavaScript Modules -->
+    <script src="supabase.js"></script>
+    <script src="app.js"></script>
+    
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
